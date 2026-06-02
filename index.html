@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FryDay Films Road Atlas — Salina to Leesburg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Saira+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E7DABA; --paper-hi:#F0E6CB; --paper-lo:#D4BF96; --edge:#C5AF82;
+    --ink:#2A241C; --ink-soft:#5C5240; --rule:#796A49;
+    --red:#B0392B; --red-deep:#872820; --cream:#F4EBD2;
+    --seal:#7C2A20; --gold:#B08433;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    background:#3a3326;
+    background-image:radial-gradient(circle at 50% 0%, #4a4131, #2c271d 80%);
+    font-family:"Spectral",serif; color:var(--ink);
+    min-height:100vh; padding:26px 16px 60px; -webkit-font-smoothing:antialiased;
+  }
+  .stage{max-width:1120px;margin:0 auto;}
+
+  /* the frozen plate */
+  .plate{
+    position:relative; border-radius:5px; overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 30% 10%, var(--paper-hi), transparent 55%),
+      radial-gradient(140% 120% at 85% 95%, var(--paper-lo), transparent 60%),
+      var(--paper);
+    box-shadow:0 26px 60px -22px rgba(0,0,0,.7), 0 2px 0 rgba(255,255,255,.15) inset;
+  }
+  .plate svg{display:block;width:100%;height:auto;}
+
+  /* control ledger */
+  .ledger{
+    position:relative; background:linear-gradient(180deg,#22405f,#1a3147);
+    color:var(--cream); border-top:3px double rgba(244,235,210,.4);
+    display:flex; align-items:stretch; flex-wrap:wrap; gap:0;
+    font-family:"Saira Condensed",sans-serif;
+  }
+  .ledger .seg{display:flex;flex-direction:column;justify-content:center;padding:11px 16px;border-right:1px solid rgba(244,235,210,.16);}
+  .ledger .lab{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9fb8cf;margin-bottom:5px;}
+  .triplen{display:flex;gap:5px;flex-wrap:wrap;}
+  .triplen button{
+    font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:14px;letter-spacing:.04em;
+    background:transparent;color:#cfe0f0;border:1.5px solid rgba(207,224,240,.4);
+    border-radius:3px;padding:5px 11px;cursor:pointer;transition:.15s;
+    /* touch target */
+    min-height:44px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .triplen button.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 2px rgba(176,57,43,.3);}
+  .triplen button:hover:not(.on){border-color:#cfe0f0;}
+  .ledger .prog{flex:1;min-width:240px;}
+  .progline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .progline .val{font-family:"Saira Condensed";font-size:24px;font-weight:700;color:#F4EBD2;line-height:1;}
+  .progline .val small{font-size:12px;font-weight:500;color:#9fb8cf;letter-spacing:.04em;}
+  .progline .pct{font-family:"Saira Condensed";font-size:14px;font-weight:600;color:#F0B43C;letter-spacing:.05em;}
+  .progline .reset{
+    margin-left:auto;font-family:"Saira Condensed";font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;background:transparent;color:#9fb8cf;
+    border:1px solid rgba(159,184,207,.4);border-radius:3px;
+    cursor:pointer;white-space:nowrap;
+    /* touch target */
+    min-height:44px;padding:5px 12px;display:inline-flex;align-items:center;
+  }
+  .progline .reset:hover{color:#fff;border-color:#fff;}
+  .costrow{display:flex;flex-wrap:wrap;gap:22px;align-items:baseline;font-family:"Saira Condensed";font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--edge);padding-bottom:11px;margin-bottom:11px;}
+  .costrow b{font-family:"Alfa Slab One",serif;font-size:18px;color:var(--ink);margin-right:5px;font-weight:400;}
+  .costrow .tot{margin-left:auto;}
+  .costrow .tot b{color:var(--red);}
+  .stamp{
+    margin:9px 14px;align-self:center;display:inline-flex;align-items:center;gap:8px;
+    border:2px solid var(--cream);color:var(--cream);text-decoration:none;
+    font-family:"Saira Condensed";font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+    padding:9px 15px;border-radius:4px;transform:rotate(-1.2deg);transition:.15s;
+    min-height:44px;
+  }
+  .stamp:hover{background:var(--cream);color:#1a3147;}
+  .stamp svg{width:15px;height:15px;}
+
+  .grip{display:flex;align-items:center;justify-content:center;gap:8px;
+    background:#16293b;color:#7d97ad;font-family:"Saira Condensed";font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    padding:5px;cursor:ns-resize;border-top:1px solid rgba(0,0,0,.3);}
+  .grip .bars{letter-spacing:2px;font-size:13px;color:#5f7d97;}
+
+  .facing{margin-top:14px;padding:16px 22px;border-radius:4px;background:var(--paper);
+    box-shadow:0 14px 30px -22px rgba(0,0,0,.6);opacity:.92;}
+  .facing h4{font-family:"Saira Condensed";font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--rule);margin:0 0 10px;border-bottom:1px solid var(--edge);padding-bottom:6px;}
+  .facing .row{display:flex;justify-content:space-between;font-family:"Spectral";font-size:14px;color:var(--ink-soft);padding:5px 0;border-bottom:1px dotted var(--edge);}
+  .facing .row .nm{font-weight:600;color:var(--ink);white-space:nowrap;}
+  .facing .row .dots{flex:1;border-bottom:1px dotted var(--edge);margin:0 8px;transform:translateY(-4px);min-width:10px;}
+  .facing .row .detail{white-space:nowrap;font-size:13px;}
+  .caption{text-align:center;color:#b8a986;font-family:"Saira Condensed";font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:18px 0 0;}
+
+  /* ─── RESPONSIVE ─────────────────────────────────────────── */
+  @media (max-width:860px){
+    body{padding:16px 10px 40px;}
+  }
+  @media (max-width:640px){
+    body{padding:10px 8px 28px;}
+
+    /* ledger: trip-length row on top, progress row below — full width each */
+    .ledger{flex-direction:column;}
+    .ledger .seg{
+      border-right:none;
+      border-bottom:1px solid rgba(244,235,210,.16);
+      padding:14px 16px;
+    }
+    .ledger .seg:last-of-type{border-bottom:none;}
+
+    /* bigger, more breathable trip-length buttons */
+    .triplen{gap:8px;}
+    .triplen button{font-size:16px;min-width:72px;padding:10px 16px;}
+
+    /* progress readout */
+    .progline{gap:8px;}
+    .progline .val{font-size:20px;}
+    .progline .val small{font-size:11px;}
+    .progline .pct{font-size:13px;}
+    /* reset button stays right-aligned but wraps if needed */
+    .progline .reset{font-size:12px;padding:8px 14px;}
+
+    /* facing page */
+    .facing{padding:12px 14px;}
+    .facing h4{font-size:11px;}
+    .costrow{gap:10px;font-size:12px;}
+    .costrow b{font-size:15px;}
+    .facing .row{font-size:13px;}
+    .facing .row .detail{font-size:12px;}
+  }
+
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  @keyframes fadeup{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="plate" id="plate">
+    <div id="mapBox"></div>
+    <div class="ledger">
+      <div class="seg">
+        <span class="lab">Trip Length</span>
+        <div class="triplen" id="triplen">
+          <button data-d="2">2 Days</button>
+          <button data-d="3" class="on">3 Days</button>
+          <button data-d="4">4 Days</button>
+        </div>
+      </div>
+      <div class="seg prog">
+        <span class="lab">Trip Progress — tap a town to check in</span>
+        <div class="progline">
+          <span class="val" id="rProg">0 <small>of 1,328 mi</small></span>
+          <span class="pct" id="rPct">0% home</span>
+          <button class="reset" id="resetBtn">↺ Start Over</button>
+        </div>
+      </div>
+      <div class="seg" style="border-right:none;justify-content:center;">
+        <a class="stamp" id="gMapsStamp" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Google Maps
+        </a>
+      </div>
+    </div>
+    <div class="grip"><span class="bars">≡≡≡</span> Drag to resize</div>
+  </div>
+
+  <div class="facing">
+    <h4>Facing Page · Trip Ledger &amp; Index of Stops</h4>
+    <div class="costrow">
+      <span><b id="fLodge">$300</b> Lodging</span>
+      <span><b id="fFuel">$721</b> Fuel est.</span>
+      <span class="tot"><b id="fTotal">$1,021</b> Estimated total</span>
+    </div>
+    <div class="row"><span class="nm">St. Louis, MO</span><span class="dots"></span><span class="detail">Lodging · Dining · Fuel · Trivia</span></div>
+    <div class="row"><span class="nm">Atlanta, GA</span><span class="dots"></span><span class="detail">Lodging · Dining · Fuel · Trivia</span></div>
+  </div>
+
+  <div class="caption">FryDay Films Road Atlas · 2026 Centennial Edition · Mockup of the frozen map &amp; navigation plate</div>
+</div>
+
+<script>
+const TOTAL=1328, AVG=52, FUEL=721;
+const GEO=[
+ {mile:0,   name:"SALINA",      kind:"start"},
+ {mile:185, name:"Kansas City", kind:"city"},
+ {mile:310, name:"Columbia",    kind:"city",key:"columbia"},
+ {mile:435, name:"St. Louis",   kind:"city",key:"stlouis"},
+ {mile:745, name:"Nashville",   kind:"city",key:"nashville"},
+ {mile:880, name:"Chattanooga", kind:"city"},
+ {mile:1000,name:"Atlanta",     kind:"city",key:"atlanta"},
+ {mile:1085,name:"Macon",       kind:"city",key:"macon"},
+ {mile:1328,name:"LEESBURG",    kind:"end"}
+];
+const STATES=[
+ {ab:"KANSAS",   a:0,   b:175, col:"#D9C087"},
+ {ab:"MISSOURI", a:175, b:450, col:"#AEB984"},
+ {ab:"ILL.",     a:450, b:625, col:"#9DB6BE"},
+ {ab:"KY.",      a:625, b:700, col:"#CDA593"},
+ {ab:"TENNESSEE",a:700, b:905, col:"#A6B3C6"},
+ {ab:"GEORGIA",  a:905, b:1240,col:"#C0C79C"},
+ {ab:"FLA.",     a:1240,b:1328,col:"#A9C7B4"}
+];
+const REST=[{mile:370},{mile:540},{mile:700},{mile:895},{mile:1245}];
+const PLANS={
+  2:["nashville"],
+  3:["stlouis","atlanta"],
+  4:["columbia","nashville","macon"]
+};
+const CITYNAME={
+  columbia:"Columbia, MO",stlouis:"St. Louis, MO",
+  nashville:"Nashville, TN",atlanta:"Atlanta, GA",macon:"Macon, GA"
+};
+
+const W=1120, H=470, LPAD=70, RPAD=70, Y=250;
+const xOf=m=>LPAD+(m/TOTAL)*(W-LPAD-RPAD);
+const fuelMiles=[271,542,813,1084];
+let days=3, first=true, atMile=0;
+
+// ── localStorage persistence ──────────────────────────────────
+try {
+  const sm=localStorage.getItem('fryday-mile');
+  const sd=localStorage.getItem('fryday-days');
+  if(sm!==null){atMile=parseInt(sm,10);}
+  if(sd!==null){days=parseInt(sd,10);first=false;}
+} catch(e){}
+
+function persist(){
+  try{
+    localStorage.setItem('fryday-mile',atMile);
+    localStorage.setItem('fryday-days',days);
+  }catch(e){}
+}
+
+// ── SVG font scale for mobile legibility ─────────────────────
+// The SVG is viewBox 1120×470 rendered at viewport width.
+// On a 390px phone it displays at 34.8% — text becomes ~5px.
+// We scale font sizes up in SVG units so they read at ~8–10px actual.
+function getMapScale(){
+  const w=window.innerWidth||document.documentElement.clientWidth||1120;
+  if(w<480) return 1.85;
+  if(w<768) return 1.30;
+  return 1.0;
+}
+
+// Hit-area radius for city tap targets.
+// Atlanta–Macon are only 85 mi ≈ 62 SVG units apart, so r=30 is the
+// practical ceiling before circles overlap. At 390px that gives ~10px
+// effective tap size — still small, but 1.6× the default r=18.
+function getHitR(){
+  const w=window.innerWidth||1120;
+  return w<768 ? 30 : 18;
+}
+
+function gmapsUrl(){
+  const wp=PLANS[days].map(s=>encodeURIComponent(CITYNAME[s])).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Salina, KS 67401')}&destination=${encodeURIComponent('Leesburg, FL')}&waypoints=${wp}&travelmode=driving`;
+}
+
+function render(){
+  const stops=PLANS[days];
+  const sc=getMapScale();
+  const hr=getHitR();
+  const top=78, bot=372;
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Spectral, serif">`;
+
+  // ── defs ──────────────────────────────────────────────────
+  s+=`<defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0"/>
+    </filter>
+    <radialGradient id="vig" cx="50%" cy="42%" r="75%">
+      <stop offset="62%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#3a2f1a" stop-opacity=".22"/>
+    </radialGradient>
+    <path id="sealArc" d="M 1012 392 m -60,0 a 60,60 0 1,1 120,0 a 60,60 0 1,1 -120,0"/>
+  </defs>`;
+
+  // ── state tint bands ─────────────────────────────────────
+  STATES.forEach((st,i)=>{
+    const x1=xOf(st.a), x2=xOf(st.b);
+    s+=`<rect x="${x1.toFixed(1)}" y="${top}" width="${(x2-x1).toFixed(1)}" height="${bot-top}" fill="${st.col}" opacity=".55"/>`;
+    if(i>0) s+=`<line x1="${x1.toFixed(1)}" y1="${top}" x2="${x1.toFixed(1)}" y2="${bot}" stroke="#6b5c3e" stroke-width="1" stroke-dasharray="1 4" opacity=".55"/>`;
+    s+=`<text x="${((x1+x2)/2).toFixed(1)}" y="${top+26}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="600" font-size="${(15*sc).toFixed(1)}" letter-spacing="${(3*sc).toFixed(1)}" fill="#5c5240" opacity=".5">${st.ab}</text>`;
+  });
+
+  // ── mileage ticks along route ────────────────────────────
+  for(let m=100;m<TOTAL;m+=100){
+    const x=xOf(m); const big=(m%200===0);
+    s+=`<line x1="${x.toFixed(1)}" y1="${Y-(big?9:5)}" x2="${x.toFixed(1)}" y2="${Y+(big?9:5)}" stroke="#3a3225" stroke-width="${big?1.4:1}"/>`;
+    if(big) s+=`<text x="${x.toFixed(1)}" y="${Y+24}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(10*sc).toFixed(1)}" fill="#5c5240">${m}</text>`;
+  }
+
+  // ── route line: traveled (solid red) vs ahead (dotted) ──
+  const x0=xOf(0), x1=xOf(TOTAL), cut=xOf(atMile);
+  const anim=first?` style="stroke-dasharray:1100;stroke-dashoffset:1100;animation:draw 1.4s ease-out forwards"`:``;
+  s+=`<line x1="${x0}" y1="${Y}" x2="${x1}" y2="${Y}" stroke="#F4EBD2" stroke-width="11" stroke-linecap="round"${anim}/>`;
+  s+=`<line x1="${cut.toFixed(1)}" y1="${Y}" x2="${x1}" y2="${Y}" stroke="#9a8048" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10"/>`;
+  if(atMile>0) s+=`<line x1="${x0}" y1="${Y}" x2="${cut.toFixed(1)}" y2="${Y}" stroke="#B0392B" stroke-width="6" stroke-linecap="round"/>`;
+
+  // T-bucket hot-rod marker at check-in position
+  // Faces right (east toward Leesburg): big rear wheel left, small front right, engine exposed
+  s+=`<g transform="translate(${cut.toFixed(1)},${Y})">
+    <title>The T-bucket — that's us</title>
+    <ellipse cx="-1" cy="21" rx="24" ry="2.5" fill="#000" opacity=".18"/>
+    <rect x="-23" y="4" width="43" height="3.5" rx="1.5" fill="#1e1408"/>
+    <path d="M-19 -7 L-19 -25 Q-19 -28 -16 -28 L-4 -28 Q-1 -28 -1 -25 L-1 -7 Z" fill="#B0392B" stroke="#F4EBD2" stroke-width="1.2"/>
+    <path d="M-17 -8 L-17 -23 Q-17 -25.5 -15 -25.5 L-5 -25.5 Q-3 -25.5 -3 -23 L-3 -8 Z" fill="none" stroke="#C8504A" stroke-width="0.8" opacity=".4"/>
+    <path d="M-1 -25 L1 -33 L7 -33 L7 -26" fill="#9DC0D6" stroke="#F4EBD2" stroke-width="0.9" opacity=".88"/>
+    <circle cx="-11" cy="-35" r="4.5" fill="#C8A882" stroke="#2A241C" stroke-width="0.8"/>
+    <ellipse cx="-12.5" cy="-35" rx="1.8" ry="1.4" fill="#1a1008" opacity=".55"/>
+    <ellipse cx="-9.5" cy="-35" rx="1.8" ry="1.4" fill="#1a1008" opacity=".55"/>
+    <rect x="-1" y="-24" width="5" height="28" rx="1.5" fill="#8a2d1c"/>
+    <rect x="4" y="-14" width="13" height="18" rx="2" fill="#4a3020"/>
+    <rect x="6" y="-12" width="9" height="4" rx="1" fill="#3a2010" stroke="#5a3820" stroke-width="0.7"/>
+    <rect x="8" y="-18" width="4" height="6" rx="1" fill="#2a1c0e"/>
+    <line x1="7" y1="-14" x2="5" y2="-23" stroke="#9a7010" stroke-width="2" stroke-linecap="round"/>
+    <line x1="10" y1="-14" x2="9" y2="-21" stroke="#8a6010" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="13" y1="-14" x2="12" y2="-19" stroke="#7a5510" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="-14" cy="9" r="11" fill="#1a160f" stroke="#F4EBD2" stroke-width="1.5"/>
+    <circle cx="-14" cy="9" r="6.5" fill="none" stroke="#cdbf9f" stroke-width="0.5" opacity=".35"/>
+    <circle cx="-14" cy="9" r="3.5" fill="#2A241C" stroke="#cdbf9f" stroke-width="1.2"/>
+    <circle cx="-14" cy="9" r="1.2" fill="#cdbf9f"/>
+    <circle cx="18" cy="9" r="7" fill="#1a160f" stroke="#F4EBD2" stroke-width="1.2"/>
+    <circle cx="18" cy="9" r="3" fill="#2A241C" stroke="#cdbf9f" stroke-width="1"/>
+    <circle cx="18" cy="9" r="1" fill="#cdbf9f"/>
+  </g>`;
+
+  // ── rest stops (above route) ─────────────────────────────
+  REST.forEach(r=>{
+    const x=xOf(r.mile);
+    s+=`<line x1="${x.toFixed(1)}" y1="${Y}" x2="${x.toFixed(1)}" y2="${Y-44}" stroke="#3a5a72" stroke-width=".8"/>`;
+    s+=`<g><title>Rest area / pee &amp; stretch stop</title>
+      <rect x="${(x-9).toFixed(1)}" y="${Y-58}" width="18" height="18" rx="2" fill="#2E6B8A" stroke="#F4EBD2" stroke-width="1.5"/>
+      <text x="${x.toFixed(1)}" y="${Y-44}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(12*sc).toFixed(1)}" fill="#fff">P</text>
+    </g>`;
+  });
+
+  // ── fuel stops (below route) ─────────────────────────────
+  fuelMiles.forEach(m=>{
+    const x=xOf(m);
+    s+=`<line x1="${x.toFixed(1)}" y1="${Y}" x2="${x.toFixed(1)}" y2="${Y+40}" stroke="#7a5a18" stroke-width=".8"/>`;
+    s+=`<g><title>Fuel / service — refuel near here</title>
+      <circle cx="${x.toFixed(1)}" cy="${Y+50}" r="10" fill="#D89A2A" stroke="#5a3c00" stroke-width="1.4"/>
+      <text x="${x.toFixed(1)}" y="${(Y+54).toFixed(1)}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(12*sc).toFixed(1)}" fill="#3a2a00">F</text>
+    </g>`;
+  });
+
+  // ── city / town dots with check-in hit areas ─────────────
+  GEO.forEach((g,i)=>{
+    const x=xOf(g.mile);
+    const isStop=g.key&&stops.includes(g.key);
+    const term=g.kind==='start'||g.kind==='end';
+    let c=`<g data-mile="${g.mile}" style="cursor:pointer"><title>Check in here</title>`;
+    // enlarged transparent hit circle (r=30 on mobile, r=18 desktop)
+    c+=`<circle cx="${x.toFixed(1)}" cy="${Y}" r="${hr}" fill="transparent"/>`;
+    if(term){
+      c+=`<circle cx="${x.toFixed(1)}" cy="${Y}" r="8.5" fill="#872820" stroke="#F4EBD2" stroke-width="2"/>`;
+      c+=`<circle cx="${x.toFixed(1)}" cy="${Y}" r="3.4" fill="#F4EBD2"/>`;
+    } else if(isStop){
+      c+=`<circle cx="${x.toFixed(1)}" cy="${Y}" r="9" fill="#F4EBD2" stroke="#B0392B" stroke-width="2.5"/>`;
+      c+=`<path d="M ${x.toFixed(1)} ${Y-15} l 7 7 l -7 7 l -7 -7 z" fill="#B0392B" stroke="#F4EBD2" stroke-width="1.2"/>`;
+    } else {
+      c+=`<circle cx="${x.toFixed(1)}" cy="${Y}" r="5.5" fill="#F4EBD2" stroke="#2A241C" stroke-width="1.6"/>`;
+      c+=`<circle cx="${x.toFixed(1)}" cy="${Y}" r="2" fill="#2A241C"/>`;
+    }
+    const up=(i%2===0);
+    const ly=(up ? Y-30 : Y+34);
+    if(term){
+      const ax=g.kind==='start'?'end':'end';
+      const tx=g.kind==='start'?x-5:x+14;
+      c+=`<text x="${tx.toFixed(1)}" y="${(Y+5).toFixed(1)}" text-anchor="${ax}" font-family="Alfa Slab One,serif" font-size="${(17*sc).toFixed(1)}" fill="#872820" paint-order="stroke" stroke="#F4EBD2" stroke-width="3">${g.name}</text>`;
+    } else {
+      const fill=isStop?"#B0392B":"#2A241C";
+      const fw=isStop?"700":"500";
+      const fs=isStop?15:13;
+      const lab=isStop?g.name+" ★":g.name;
+      c+=`<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="Spectral, serif" font-style="${isStop?'normal':'italic'}" font-weight="${fw}" font-size="${(fs*sc).toFixed(1)}" fill="${fill}" paint-order="stroke" stroke="#EFE6CC" stroke-width="3.2">${lab}</text>`;
+      if(isStop) c+=`<text x="${x.toFixed(1)}" y="${(up?ly-16:ly+15).toFixed(1)}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(9.5*sc).toFixed(1)}" letter-spacing="${(2*sc).toFixed(1)}" fill="#872820" paint-order="stroke" stroke="#EFE6CC" stroke-width="2.6">OVERNIGHT</text>`;
+    }
+    c+=`</g>`;
+    s+=c;
+  });
+
+  // ── outer double-rule border + corner ticks ──────────────
+  s+=`<rect x="9" y="9" width="${W-18}" height="${H-18}" fill="none" stroke="#5c4f33" stroke-width="2.5"/>`;
+  s+=`<rect x="15" y="15" width="${W-30}" height="${H-30}" fill="none" stroke="#5c4f33" stroke-width="1"/>`;
+  [[15,15],[W-15,15],[15,H-15],[W-15,H-15]].forEach(p=>{
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="none" stroke="#5c4f33" stroke-width="1"/>`;
+  });
+
+  // ── cartouche (title block) ──────────────────────────────
+  s+=`<g${first?' style="opacity:0;animation:fadeup .7s ease-out .3s forwards"':''}>
+    <rect x="34" y="30" width="392" height="62" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".94"/>
+    <rect x="38" y="34" width="384" height="54" fill="none" stroke="#5c4f33" stroke-width=".7"/>
+    <text x="50" y="52" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" letter-spacing="${(4*sc).toFixed(1)}" fill="#796A49">FRYDAY FILMS ROAD ATLAS · PLATE 66</text>
+    <text x="49" y="79" font-family="Alfa Slab One,serif" font-size="${(25*sc).toFixed(1)}" fill="#2A241C">SALINA <tspan fill="#B0392B">→</tspan> LEESBURG</text>
+  </g>`;
+
+  // ── compass rose + "Drive It" Google Maps link ───────────
+  const cx=470, cy=120;
+  s+=`<a href="${gmapsUrl()}" target="_blank" rel="noopener" style="cursor:pointer">
+    <g transform="translate(${cx},${cy})"${first?' style="opacity:0;animation:fadeup .7s ease-out .55s forwards"':''}>
+      <circle r="24" fill="none" stroke="#5c4f33" stroke-width="1"/>
+      <path d="M0,-28 L5,-5 L0,0 L-5,-5 Z" fill="#872820"/>
+      <path d="M0,28 L5,5 L0,0 L-5,5 Z" fill="#2A241C"/>
+      <path d="M-28,0 L-5,5 L0,0 L-5,-5 Z" fill="#2A241C"/>
+      <path d="M28,0 L5,5 L0,0 L5,-5 Z" fill="#2A241C"/>
+      <text x="0" y="-31" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" font-weight="700" fill="#872820">N</text>
+      <circle r="11" fill="#7C2A20" stroke="#F4EBD2" stroke-width="1.5"/>
+      <path d="M0 -5 C-3.6 -5 -5 -2.4 -5 -.3 C-5 2.6 0 6 0 6 C0 6 5 2.6 5 -.3 C5 -2.4 3.6 -5 0 -5 Z" fill="#F4EBD2"/>
+      <circle cx="0" cy="-.4" r="1.7" fill="#7C2A20"/>
+      <title>Open this route in Google Maps</title>
+    </g>
+    <text x="${cx}" y="${cy+41}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" letter-spacing="${(2.5*sc).toFixed(1)}" fill="#7C2A20" opacity=".8">DRIVE IT</text>
+  </a>`;
+
+  // ── legend / key box ─────────────────────────────────────
+  s+=`<g${first?' style="opacity:0;animation:fadeup .7s ease-out .7s forwards"':''}>
+    <rect x="34" y="300" width="300" height="120" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".95"/>
+    <rect x="38" y="304" width="292" height="112" fill="none" stroke="#5c4f33" stroke-width=".6"/>
+    <text x="50" y="324" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(12*sc).toFixed(1)}" letter-spacing="${(3*sc).toFixed(1)}" fill="#2A241C">SYMBOLS &amp; MILEAGE</text>
+    <line x1="50" y1="330" x2="318" y2="330" stroke="#a3936a" stroke-width=".8"/>
+    <line x1="52" y1="346" x2="78" y2="346" stroke="#B0392B" stroke-width="5"/>
+    <text x="86" y="350" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Primary route</text>
+    <path d="M 188 346 l 6 6 l -6 6 l -6 -6 z" fill="#B0392B" stroke="#F4EBD2"/>
+    <text x="202" y="350" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Overnight</text>
+    <circle cx="64" cy="370" r="9" fill="#D89A2A" stroke="#5a3c00"/>
+    <text x="60" y="374" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" font-weight="700" fill="#3a2a00">F</text>
+    <text x="86" y="374" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Fuel / service</text>
+    <rect x="180" y="362" width="16" height="16" rx="2" fill="#2E6B8A" stroke="#F4EBD2"/>
+    <text x="188" y="374" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" font-weight="700" fill="#fff">P</text>
+    <text x="202" y="374" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Rest / pee</text>
+    <circle cx="64" cy="394" r="5.5" fill="#F4EBD2" stroke="#2A241C" stroke-width="1.6"/>
+    <circle cx="64" cy="394" r="2" fill="#2A241C"/>
+    <text x="86" y="398" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">City / town</text>
+    <text x="180" y="392" font-family="Saira Condensed,sans-serif" font-size="${(10*sc).toFixed(1)}" letter-spacing="${(1*sc).toFixed(1)}" fill="#5c5240">SCALE</text>
+    <line x1="180" y1="400" x2="${(180+(100/TOTAL)*(W-LPAD-RPAD)).toFixed(1)}" y2="400" stroke="#2A241C" stroke-width="2"/>
+    <text x="180" y="412" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" fill="#5c5240">0</text>
+    <text x="${(180+(100/TOTAL)*(W-LPAD-RPAD)).toFixed(1)}" y="412" text-anchor="end" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" fill="#5c5240">100 MI</text>
+  </g>`;
+
+  // ── centennial seal ──────────────────────────────────────
+  s+=`<g${first?' style="opacity:0;animation:fadeup .8s ease-out .9s forwards"':''}>
+    <circle cx="1012" cy="392" r="60" fill="#F4EBD2" stroke="#7C2A20" stroke-width="2.5"/>
+    <circle cx="1012" cy="392" r="52" fill="none" stroke="#7C2A20" stroke-width="1"/>
+    <text font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" font-weight="700" letter-spacing="${(2.5*sc).toFixed(1)}" fill="#7C2A20">
+      <textPath href="#sealArc" startOffset="2%">★ CENTENNIAL OF THE U.S. HIGHWAY · 1926–2026 ★</textPath>
+    </text>
+    <text x="1012" y="405" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(34*sc).toFixed(1)}" fill="#7C2A20">★</text>
+    <text x="1012" y="374" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(8.5*sc).toFixed(1)}" letter-spacing="${(2*sc).toFixed(1)}" fill="#7C2A20">EST. 1926</text>
+  </g>`;
+
+  // ── paper grain + vignette + fold crease overlays ────────
+  s+=`<rect x="9" y="9" width="${W-18}" height="${H-18}" filter="url(#grain)" opacity=".5" pointer-events="none"/>`;
+  s+=`<rect x="9" y="9" width="${W-18}" height="${H-18}" fill="url(#vig)" pointer-events="none"/>`;
+  s+=`<line x1="${W*0.5}" y1="9" x2="${W*0.5}" y2="${H-9}" stroke="#000" stroke-width="14" opacity=".03"/>`;
+  s+=`<line x1="${W*0.5}" y1="9" x2="${W*0.5}" y2="${H-9}" stroke="#fff" stroke-width="1" opacity=".12"/>`;
+
+  s+=`</svg>`;
+  document.getElementById('mapBox').innerHTML=s;
+}
+
+function readouts(){
+  const nights=PLANS[days].length, lodge=nights*150, total=FUEL+lodge;
+  const pct=Math.round(atMile/TOTAL*100);
+  document.getElementById('rProg').innerHTML=`${atMile.toLocaleString()} <small>of 1,328 mi</small>`;
+  document.getElementById('rPct').textContent=pct+'% home';
+  document.getElementById('fLodge').textContent='$'+lodge;
+  document.getElementById('fFuel').textContent='$'+FUEL;
+  document.getElementById('fTotal').textContent='$'+total.toLocaleString();
+  document.getElementById('gMapsStamp').href=gmapsUrl();
+}
+
+// sync button highlight to restored `days` value on load
+document.querySelectorAll('#triplen button').forEach(b=>{
+  b.classList.toggle('on', +b.dataset.d===days);
+});
+
+document.getElementById('triplen').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#triplen button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  days=+b.dataset.d; first=false; persist(); render(); readouts();
+});
+
+document.getElementById('mapBox').addEventListener('click',e=>{
+  const g=e.target.closest('[data-mile]'); if(!g) return;
+  atMile=+g.dataset.mile; first=false; persist(); render(); readouts();
+});
+
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  atMile=0; first=false; persist(); render(); readouts();
+});
+
+// re-render on resize so font scale snaps to new viewport
+let _rsz;
+window.addEventListener('resize',()=>{
+  clearTimeout(_rsz);
+  _rsz=setTimeout(()=>{ render(); }, 120);
+});
+
+render(); readouts();
+setTimeout(()=>{ first=false; }, 2000);
+</script>
+</body>
+</html>
