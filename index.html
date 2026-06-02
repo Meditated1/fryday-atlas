@@ -304,33 +304,17 @@ function render(){
   s+=`<line x1="${cut.toFixed(1)}" y1="${Y}" x2="${x1}" y2="${Y}" stroke="#9a8048" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10"/>`;
   if(atMile>0) s+=`<line x1="${x0}" y1="${Y}" x2="${cut.toFixed(1)}" y2="${Y}" stroke="#B0392B" stroke-width="6" stroke-linecap="round"/>`;
 
-  // T-bucket hot-rod marker at check-in position
-  // Faces right (east toward Leesburg): big rear wheel left, small front right, engine exposed
-  s+=`<g transform="translate(${cut.toFixed(1)},${Y})">
-    <title>The T-bucket — that's us</title>
-    <ellipse cx="-1" cy="21" rx="24" ry="2.5" fill="#000" opacity=".18"/>
-    <rect x="-23" y="4" width="43" height="3.5" rx="1.5" fill="#1e1408"/>
-    <path d="M-19 -7 L-19 -25 Q-19 -28 -16 -28 L-4 -28 Q-1 -28 -1 -25 L-1 -7 Z" fill="#B0392B" stroke="#F4EBD2" stroke-width="1.2"/>
-    <path d="M-17 -8 L-17 -23 Q-17 -25.5 -15 -25.5 L-5 -25.5 Q-3 -25.5 -3 -23 L-3 -8 Z" fill="none" stroke="#C8504A" stroke-width="0.8" opacity=".4"/>
-    <path d="M-1 -25 L1 -33 L7 -33 L7 -26" fill="#9DC0D6" stroke="#F4EBD2" stroke-width="0.9" opacity=".88"/>
-    <circle cx="-11" cy="-35" r="4.5" fill="#C8A882" stroke="#2A241C" stroke-width="0.8"/>
-    <ellipse cx="-12.5" cy="-35" rx="1.8" ry="1.4" fill="#1a1008" opacity=".55"/>
-    <ellipse cx="-9.5" cy="-35" rx="1.8" ry="1.4" fill="#1a1008" opacity=".55"/>
-    <rect x="-1" y="-24" width="5" height="28" rx="1.5" fill="#8a2d1c"/>
-    <rect x="4" y="-14" width="13" height="18" rx="2" fill="#4a3020"/>
-    <rect x="6" y="-12" width="9" height="4" rx="1" fill="#3a2010" stroke="#5a3820" stroke-width="0.7"/>
-    <rect x="8" y="-18" width="4" height="6" rx="1" fill="#2a1c0e"/>
-    <line x1="7" y1="-14" x2="5" y2="-23" stroke="#9a7010" stroke-width="2" stroke-linecap="round"/>
-    <line x1="10" y1="-14" x2="9" y2="-21" stroke="#8a6010" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="13" y1="-14" x2="12" y2="-19" stroke="#7a5510" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="-14" cy="9" r="11" fill="#1a160f" stroke="#F4EBD2" stroke-width="1.5"/>
-    <circle cx="-14" cy="9" r="6.5" fill="none" stroke="#cdbf9f" stroke-width="0.5" opacity=".35"/>
-    <circle cx="-14" cy="9" r="3.5" fill="#2A241C" stroke="#cdbf9f" stroke-width="1.2"/>
-    <circle cx="-14" cy="9" r="1.2" fill="#cdbf9f"/>
-    <circle cx="18" cy="9" r="7" fill="#1a160f" stroke="#F4EBD2" stroke-width="1.2"/>
-    <circle cx="18" cy="9" r="3" fill="#2A241C" stroke="#cdbf9f" stroke-width="1"/>
-    <circle cx="18" cy="9" r="1" fill="#cdbf9f"/>
-  </g>`;
+  // ── T-bucket PNG marker at check-in position ────────────
+  // Image is 300×200, front (engine) faces right toward Leesburg.
+  // Scale width with sc so the car stays readable on mobile.
+  // y places wheel bottoms ~on the route line (0.85 of image height).
+  {
+    const carW = Math.round(46 * sc);
+    const carH = Math.round(carW * (200 / 300));
+    const carX = (cut - carW / 2).toFixed(1);
+    const carY = (Y - carH * 0.85).toFixed(1);
+    s+=`<image id="carMarker" href="t_bucket.png" x="${carX}" y="${carY}" width="${carW}" height="${carH}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
 
   // ── rest stops (above route) ─────────────────────────────
   REST.forEach(r=>{
