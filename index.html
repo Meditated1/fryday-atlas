@@ -264,6 +264,7 @@ function gmapsUrl(){
 function render(){
   const stops=PLANS[days];
   const sc=getMapScale();
+  const msc=Math.min(sc,1.2);
   const hr=getHitR();
   const top=78, bot=372;
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Spectral, serif">`;
@@ -286,14 +287,14 @@ function render(){
     const x1=xOf(st.a), x2=xOf(st.b);
     s+=`<rect x="${x1.toFixed(1)}" y="${top}" width="${(x2-x1).toFixed(1)}" height="${bot-top}" fill="${st.col}" opacity=".55"/>`;
     if(i>0) s+=`<line x1="${x1.toFixed(1)}" y1="${top}" x2="${x1.toFixed(1)}" y2="${bot}" stroke="#6b5c3e" stroke-width="1" stroke-dasharray="1 4" opacity=".55"/>`;
-    s+=`<text x="${((x1+x2)/2).toFixed(1)}" y="${top+26}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="600" font-size="${(15*sc).toFixed(1)}" letter-spacing="${(3*sc).toFixed(1)}" fill="#5c5240" opacity=".5">${st.ab}</text>`;
+    s+=`<text x="${((x1+x2)/2).toFixed(1)}" y="${sc>1.15?top+55:top+26}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="600" font-size="${(15*sc).toFixed(1)}" letter-spacing="${(3*sc).toFixed(1)}" fill="#5c5240" opacity=".5">${st.ab}</text>`;
   });
 
   // ── mileage ticks along route ────────────────────────────
   for(let m=100;m<TOTAL;m+=100){
     const x=xOf(m); const big=(m%200===0);
     s+=`<line x1="${x.toFixed(1)}" y1="${Y-(big?9:5)}" x2="${x.toFixed(1)}" y2="${Y+(big?9:5)}" stroke="#3a3225" stroke-width="${big?1.4:1}"/>`;
-    if(big) s+=`<text x="${x.toFixed(1)}" y="${Y+24}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(10*sc).toFixed(1)}" fill="#5c5240">${m}</text>`;
+    if(big) s+=`<text x="${x.toFixed(1)}" y="${Y+55}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="9" fill="#5c5240">${m}</text>`;
   }
 
   // ── route line: traveled (solid red) vs ahead (dotted) ──
@@ -372,9 +373,9 @@ function render(){
     const up=(i%2===0);
     const ly=(up ? Y-30 : Y+34);
     if(term){
-      const ax=g.kind==='start'?'end':'end';
-      const tx=g.kind==='start'?x-5:x+14;
-      c+=`<text x="${tx.toFixed(1)}" y="${(Y+5).toFixed(1)}" text-anchor="${ax}" font-family="Alfa Slab One,serif" font-size="${(17*sc).toFixed(1)}" fill="#872820" paint-order="stroke" stroke="#F4EBD2" stroke-width="3">${g.name}</text>`;
+      const ax=g.kind==='start'?'start':'end';
+      const tx=g.kind==='start'?x+8:x-8;
+      c+=`<text x="${tx.toFixed(1)}" y="${(Y+5).toFixed(1)}" text-anchor="${ax}" font-family="Alfa Slab One,serif" font-size="${(17*msc).toFixed(1)}" fill="#872820" paint-order="stroke" stroke="#F4EBD2" stroke-width="3">${g.name}</text>`;
     } else {
       const fill=isStop?"#B0392B":"#2A241C";
       const fw=isStop?"700":"500";
@@ -398,8 +399,8 @@ function render(){
   s+=`<g${first?' style="opacity:0;animation:fadeup .7s ease-out .3s forwards"':''}>
     <rect x="34" y="30" width="392" height="62" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".94"/>
     <rect x="38" y="34" width="384" height="54" fill="none" stroke="#5c4f33" stroke-width=".7"/>
-    <text x="50" y="52" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" letter-spacing="${(4*sc).toFixed(1)}" fill="#796A49">FRYDAY FILMS ROAD ATLAS · PLATE 66</text>
-    <text x="49" y="79" font-family="Alfa Slab One,serif" font-size="${(25*sc).toFixed(1)}" fill="#2A241C">SALINA <tspan fill="#B0392B">→</tspan> LEESBURG</text>
+    <text x="50" y="52" font-family="Saira Condensed,sans-serif" font-size="${(11*msc).toFixed(1)}" letter-spacing="${(4*msc).toFixed(1)}" fill="#796A49">FRYDAY FILMS ROAD ATLAS · PLATE 66</text>
+    <text x="49" y="79" font-family="Alfa Slab One,serif" font-size="${(25*msc).toFixed(1)}" fill="#2A241C">SALINA <tspan fill="#B0392B">→</tspan> LEESBURG</text>
   </g>`;
 
   // ── compass rose + "Drive It" Google Maps link ───────────
@@ -416,34 +417,46 @@ function render(){
       <path d="M0 -5 C-3.6 -5 -5 -2.4 -5 -.3 C-5 2.6 0 6 0 6 C0 6 5 2.6 5 -.3 C5 -2.4 3.6 -5 0 -5 Z" fill="#F4EBD2"/>
       <circle cx="0" cy="-.4" r="1.7" fill="#7C2A20"/>
       <title>Open this route in Google Maps</title>
+      <text x="0" y="41" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" letter-spacing="${(2.5*sc).toFixed(1)}" fill="#7C2A20" opacity=".8">DRIVE IT</text>
     </g>
-    <text x="${cx}" y="${cy+41}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" letter-spacing="${(2.5*sc).toFixed(1)}" fill="#7C2A20" opacity=".8">DRIVE IT</text>
   </a>`;
 
   // ── legend / key box ─────────────────────────────────────
-  s+=`<g${first?' style="opacity:0;animation:fadeup .7s ease-out .7s forwards"':''}>
-    <rect x="34" y="300" width="300" height="120" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".95"/>
-    <rect x="38" y="304" width="292" height="112" fill="none" stroke="#5c4f33" stroke-width=".6"/>
-    <text x="50" y="324" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(12*sc).toFixed(1)}" letter-spacing="${(3*sc).toFixed(1)}" fill="#2A241C">SYMBOLS &amp; MILEAGE</text>
-    <line x1="50" y1="330" x2="318" y2="330" stroke="#a3936a" stroke-width=".8"/>
-    <line x1="52" y1="346" x2="78" y2="346" stroke="#B0392B" stroke-width="5"/>
-    <text x="86" y="350" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Primary route</text>
-    <path d="M 188 346 l 6 6 l -6 6 l -6 -6 z" fill="#B0392B" stroke="#F4EBD2"/>
-    <text x="202" y="350" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Overnight</text>
-    <circle cx="64" cy="370" r="9" fill="#D89A2A" stroke="#5a3c00"/>
-    <text x="60" y="374" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" font-weight="700" fill="#3a2a00">F</text>
-    <text x="86" y="374" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Fuel / service</text>
-    <rect x="180" y="362" width="16" height="16" rx="2" fill="#2E6B8A" stroke="#F4EBD2"/>
-    <text x="188" y="374" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*sc).toFixed(1)}" font-weight="700" fill="#fff">P</text>
-    <text x="202" y="374" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">Rest / pee</text>
-    <circle cx="64" cy="394" r="5.5" fill="#F4EBD2" stroke="#2A241C" stroke-width="1.6"/>
-    <circle cx="64" cy="394" r="2" fill="#2A241C"/>
-    <text x="86" y="398" font-size="${(13*sc).toFixed(1)}" fill="#2A241C">City / town</text>
-    <text x="180" y="392" font-family="Saira Condensed,sans-serif" font-size="${(10*sc).toFixed(1)}" letter-spacing="${(1*sc).toFixed(1)}" fill="#5c5240">SCALE</text>
-    <line x1="180" y1="400" x2="${(180+(100/TOTAL)*(W-LPAD-RPAD)).toFixed(1)}" y2="400" stroke="#2A241C" stroke-width="2"/>
-    <text x="180" y="412" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" fill="#5c5240">0</text>
-    <text x="${(180+(100/TOTAL)*(W-LPAD-RPAD)).toFixed(1)}" y="412" text-anchor="end" font-family="Saira Condensed,sans-serif" font-size="${(9*sc).toFixed(1)}" fill="#5c5240">100 MI</text>
+  {
+    const lsc=Math.min(sc,1.35);
+    const singleCol=sc>1.15;
+    const lw=singleCol?370:300;
+    const rowH=singleCol?Math.round(28*lsc):24;
+    // rows: route, overnight, fuel, rest, city, scale = 6 rows
+    const lh=singleCol?Math.ceil(50+6*rowH+16):120;
+    const lx=34;
+    const ly=singleCol?H-18-lh:300;
+    const ry=row=>ly+50+row*rowH;
+    const scaleBarW=(100/TOTAL)*(W-LPAD-RPAD);
+    s+=`<g${first?' style="opacity:0;animation:fadeup .7s ease-out .7s forwards"':''}>
+    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".95"/>
+    <rect x="${lx+4}" y="${ly+4}" width="${lw-8}" height="${lh-8}" fill="none" stroke="#5c4f33" stroke-width=".6"/>
+    <text x="${lx+16}" y="${ly+24}" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(12*lsc).toFixed(1)}" letter-spacing="${(3*lsc).toFixed(1)}" fill="#2A241C">SYMBOLS &amp; MILEAGE</text>
+    <line x1="${lx+16}" y1="${ly+30}" x2="${lx+lw-16}" y2="${ly+30}" stroke="#a3936a" stroke-width=".8"/>
+    <line x1="${lx+18}" y1="${ry(0)}" x2="${lx+44}" y2="${ry(0)}" stroke="#B0392B" stroke-width="5"/>
+    <text x="${lx+52}" y="${ry(0)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Primary route</text>
+    <path d="M ${lx+30} ${ry(1)} l 6 6 l -6 6 l -6 -6 z" fill="#B0392B" stroke="#F4EBD2"/>
+    <text x="${lx+52}" y="${ry(1)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Overnight stop</text>
+    <circle cx="${lx+30}" cy="${ry(2)}" r="9" fill="#D89A2A" stroke="#5a3c00"/>
+    <text x="${lx+30}" y="${ry(2)+4}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*lsc).toFixed(1)}" font-weight="700" fill="#3a2a00">F</text>
+    <text x="${lx+52}" y="${ry(2)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Fuel / service</text>
+    <rect x="${lx+22}" y="${ry(3)-8}" width="16" height="16" rx="2" fill="#2E6B8A" stroke="#F4EBD2"/>
+    <text x="${lx+30}" y="${ry(3)+4}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*lsc).toFixed(1)}" font-weight="700" fill="#fff">P</text>
+    <text x="${lx+52}" y="${ry(3)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Rest / parking</text>
+    <circle cx="${lx+30}" cy="${ry(4)}" r="5.5" fill="#F4EBD2" stroke="#2A241C" stroke-width="1.6"/>
+    <circle cx="${lx+30}" cy="${ry(4)}" r="2" fill="#2A241C"/>
+    <text x="${lx+52}" y="${ry(4)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">City / town</text>
+    <text x="${lx+18}" y="${ry(5)-4}" font-family="Saira Condensed,sans-serif" font-size="${(10*lsc).toFixed(1)}" letter-spacing="${(1*lsc).toFixed(1)}" fill="#5c5240">SCALE</text>
+    <line x1="${lx+18}" y1="${ry(5)+4}" x2="${(lx+18+scaleBarW).toFixed(1)}" y2="${ry(5)+4}" stroke="#2A241C" stroke-width="2"/>
+    <text x="${lx+18}" y="${ry(5)+14}" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" fill="#5c5240">0</text>
+    <text x="${(lx+18+scaleBarW).toFixed(1)}" y="${ry(5)+14}" text-anchor="end" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" fill="#5c5240">100 MI</text>
   </g>`;
+  }
 
   // ── centennial seal ──────────────────────────────────────
   s+=`<g${first?' style="opacity:0;animation:fadeup .8s ease-out .9s forwards"':''}>
