@@ -406,39 +406,33 @@ function render(){
   </a>`;
 
   // ── legend / key box ─────────────────────────────────────
+  // Fixed position (y=300, h=122) — never grows to avoid blocking the map.
+  // Two-column layout; fonts capped so text stays within the box.
   {
-    const lsc=Math.min(sc,1.35);
-    const singleCol=sc>1.15;
-    const lw=singleCol?370:300;
-    const rowH=singleCol?Math.round(28*lsc):24;
-    // rows: route, overnight, fuel, rest, city, scale = 6 rows
-    const lh=singleCol?Math.ceil(50+6*rowH+16):120;
-    const lx=34;
-    const ly=singleCol?H-18-lh:300;
-    const ry=row=>ly+50+row*rowH;
-    const scaleBarW=(100/TOTAL)*(W-LPAD-RPAD);
+    const lsc=Math.min(sc,1.2);
+    const sbW=((100/TOTAL)*(W-LPAD-RPAD)).toFixed(1);
     s+=`<g${first?' style="opacity:0;animation:fadeup .7s ease-out .7s forwards"':''}>
-    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".95"/>
-    <rect x="${lx+4}" y="${ly+4}" width="${lw-8}" height="${lh-8}" fill="none" stroke="#5c4f33" stroke-width=".6"/>
-    <text x="${lx+16}" y="${ly+24}" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(12*lsc).toFixed(1)}" letter-spacing="${(3*lsc).toFixed(1)}" fill="#2A241C">SYMBOLS &amp; MILEAGE</text>
-    <line x1="${lx+16}" y1="${ly+30}" x2="${lx+lw-16}" y2="${ly+30}" stroke="#a3936a" stroke-width=".8"/>
-    <line x1="${lx+18}" y1="${ry(0)}" x2="${lx+44}" y2="${ry(0)}" stroke="#B0392B" stroke-width="5"/>
-    <text x="${lx+52}" y="${ry(0)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Primary route</text>
-    <path d="M ${lx+30} ${ry(1)} l 6 6 l -6 6 l -6 -6 z" fill="#B0392B" stroke="#F4EBD2"/>
-    <text x="${lx+52}" y="${ry(1)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Overnight stop</text>
-    <circle cx="${lx+30}" cy="${ry(2)}" r="9" fill="#D89A2A" stroke="#5a3c00"/>
-    <text x="${lx+30}" y="${ry(2)+4}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*lsc).toFixed(1)}" font-weight="700" fill="#3a2a00">F</text>
-    <text x="${lx+52}" y="${ry(2)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Fuel / service</text>
-    <rect x="${lx+22}" y="${ry(3)-8}" width="16" height="16" rx="2" fill="#2E6B8A" stroke="#F4EBD2"/>
-    <text x="${lx+30}" y="${ry(3)+4}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(11*lsc).toFixed(1)}" font-weight="700" fill="#fff">P</text>
-    <text x="${lx+52}" y="${ry(3)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">Rest / parking</text>
-    <circle cx="${lx+30}" cy="${ry(4)}" r="5.5" fill="#F4EBD2" stroke="#2A241C" stroke-width="1.6"/>
-    <circle cx="${lx+30}" cy="${ry(4)}" r="2" fill="#2A241C"/>
-    <text x="${lx+52}" y="${ry(4)+4}" font-size="${(13*lsc).toFixed(1)}" fill="#2A241C">City / town</text>
-    <text x="${lx+18}" y="${ry(5)-4}" font-family="Saira Condensed,sans-serif" font-size="${(10*lsc).toFixed(1)}" letter-spacing="${(1*lsc).toFixed(1)}" fill="#5c5240">SCALE</text>
-    <line x1="${lx+18}" y1="${ry(5)+4}" x2="${(lx+18+scaleBarW).toFixed(1)}" y2="${ry(5)+4}" stroke="#2A241C" stroke-width="2"/>
-    <text x="${lx+18}" y="${ry(5)+14}" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" fill="#5c5240">0</text>
-    <text x="${(lx+18+scaleBarW).toFixed(1)}" y="${ry(5)+14}" text-anchor="end" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" fill="#5c5240">100 MI</text>
+    <rect x="34" y="300" width="300" height="122" fill="#F4EBD2" stroke="#5c4f33" stroke-width="1.4" opacity=".95"/>
+    <rect x="38" y="304" width="292" height="114" fill="none" stroke="#5c4f33" stroke-width=".6"/>
+    <text x="50" y="320" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${(11*lsc).toFixed(1)}" letter-spacing="${(3*lsc).toFixed(1)}" fill="#2A241C">SYMBOLS &amp; MILEAGE</text>
+    <line x1="50" y1="326" x2="318" y2="326" stroke="#a3936a" stroke-width=".8"/>
+    <line x1="52" y1="342" x2="78" y2="342" stroke="#B0392B" stroke-width="5"/>
+    <text x="86" y="346" font-size="${(12*lsc).toFixed(1)}" fill="#2A241C">Primary route</text>
+    <path d="M 188 342 l 6 6 l -6 6 l -6 -6 z" fill="#B0392B" stroke="#F4EBD2"/>
+    <text x="202" y="346" font-size="${(12*lsc).toFixed(1)}" fill="#2A241C">Overnight</text>
+    <circle cx="64" cy="366" r="9" fill="#D89A2A" stroke="#5a3c00"/>
+    <text x="64" y="370" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(10*lsc).toFixed(1)}" font-weight="700" fill="#3a2a00">F</text>
+    <text x="86" y="370" font-size="${(12*lsc).toFixed(1)}" fill="#2A241C">Fuel / service</text>
+    <rect x="180" y="358" width="16" height="16" rx="2" fill="#2E6B8A" stroke="#F4EBD2"/>
+    <text x="188" y="370" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="${(10*lsc).toFixed(1)}" font-weight="700" fill="#fff">P</text>
+    <text x="202" y="370" font-size="${(12*lsc).toFixed(1)}" fill="#2A241C">Rest / parking</text>
+    <circle cx="64" cy="390" r="5.5" fill="#F4EBD2" stroke="#2A241C" stroke-width="1.6"/>
+    <circle cx="64" cy="390" r="2" fill="#2A241C"/>
+    <text x="86" y="394" font-size="${(12*lsc).toFixed(1)}" fill="#2A241C">City / town</text>
+    <text x="180" y="388" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" letter-spacing="${(1*lsc).toFixed(1)}" fill="#5c5240">SCALE</text>
+    <line x1="180" y1="396" x2="${(180+parseFloat(sbW)).toFixed(1)}" y2="396" stroke="#2A241C" stroke-width="2"/>
+    <text x="180" y="408" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" fill="#5c5240">0</text>
+    <text x="${(180+parseFloat(sbW)).toFixed(1)}" y="408" text-anchor="end" font-family="Saira Condensed,sans-serif" font-size="${(9*lsc).toFixed(1)}" fill="#5c5240">100 MI</text>
   </g>`;
   }
 
